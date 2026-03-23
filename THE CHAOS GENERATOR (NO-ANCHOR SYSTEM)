@@ -1,0 +1,35 @@
+# =================================================================
+# STRESS TEST: THE CHAOS GENERATOR (NO-ANCHOR SYSTEM)
+# Purpose: Can the engine admit defeat?
+# Methodology: Feed pure entropy into the deconvolution core to 
+# validate that it correctly identifies "Unstable Systems."
+# =================================================================
+
+set.seed(999) # Fixed seed for reproducibility of the chaos
+n_samples <- 50
+n_taxa <- 20
+
+# --- 1. GENERATE PURE BASIS CHAOS (ZERO INVARIANT COMPONENTS) ---
+# Each taxon follows an independent log-normal distribution with high variance.
+# There is NO "Anchor" or constant reference here. The 'Basis' is drifting violently.
+basis_chaos <- matrix(rlnorm(n_samples * n_taxa, meanlog = 5, sdlog = 2), 
+                      nrow = n_samples, ncol = n_taxa)
+
+# --- 2. COMPOSITIONAL CLOSURE (PROJECTING INTO THE SIMPLEX) ---
+# Here, we trap the chaos inside "The Glass" (unit sum constraint).
+# This creates spurious correlations but provides no true physical anchor.
+Dataset_Chaos <- basis_chaos / rowSums(basis_chaos)
+colnames(Dataset_Chaos) <- paste0("Chaos_Taxon_", 1:n_taxa)
+
+# --- 3. ENGINE DEPLOYMENT (USING 'get_metrics' CORE) ---
+# Input: Dataset <- Dataset_Chaos
+# Execution: Analyzing if the engine detects the absence of a stable basis.
+Dataset <- Dataset_Chaos
+
+# [Note: Insert the core engine code (get_metrics/IR/PI calculations) here]
+
+# --- 4. THE HONESTY AUDIT (EXPECTED BEHAVIOR) ---
+# If the engine is HONEST, it should report:
+# - Min IR > 10.0 (Labeled as BIOLOGICAL SIGNAL / HIGH TURBULENCE)
+# - Low PI scores across all taxa (No geometric purity)
+# - Wide Bootstrap Confidence Intervals (Unreliable Mass Reconstruction)
